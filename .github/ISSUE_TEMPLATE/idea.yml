@@ -1,0 +1,10 @@
+name: Idea
+description: Something new, or something confusing
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What would you like, or what was confusing?
+    validations:
+      required: true

@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Usage: if bin/autonomy-paused; then stop; fi
+# Kill switch for autonomous runs: any open issue or PR labeled
+# `autonomy-paused` pauses them. Exit 0 = paused, 1 = running.
+# Fails closed: if the check itself errors (auth, network), it reports paused.
+set -euo pipefail
+
+if ! hit=$(gh api "repos/{owner}/{repo}/issues?labels=autonomy-paused&state=open&per_page=1" --jq '.[0].number // empty' 2>/dev/null); then
+  echo "paused (couldn't check)"
+  exit 0
+fi
+
+if [ -n "$hit" ]; then
+  echo "paused (#$hit)"
+  exit 0
+fi
+
+echo "running"
+exit 1

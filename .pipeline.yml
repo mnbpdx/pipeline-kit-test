@@ -1,0 +1,48 @@
+# One config for the whole pipeline. Skills, workflows and risk-tier.cjs read it.
+# Keep to simple YAML: key: value, 2-space nested maps, "- item" or [a, b] lists.
+min_pipeline_version: 0.1.1
+
+project: pipeline-kit-test
+default_branch: dev        # PRs target this integration branch (the GitHub default branch)
+release_branch: main       # "release" merges default_branch into this; leave empty for no release flow
+kill_switch_issue: 0       # number of the always-open issue init creates; label it autonomy-paused to pause
+soak_hours: 48             # how long a green risk:low PR waits before /ship merges it
+
+# Commands every PR must pass. Leave one empty to skip it.
+verify:
+  lint: npm run lint
+  build: npm run build
+  test: npm test
+
+# preview: vercel | command | none
+#   vercel  - each PR gets a Vercel branch preview URL (default for web apps)
+#   command - preview_command prints a URL or starts something to look at
+#   none    - no preview; /test runs the verify commands plus smoke_command instead
+preview: none
+preview_command: ""
+smoke_command: "node src/index.js"
+
+# A diff touching these needs screenshots (only if preview is not none).
+ui_globs: []
+
+# Risk tiers. high = a human merges. server = high too, unless it also matches low.
+# Built in and always high: .github/**, .claude/**, .pipeline.yml, AGENTS.md, plugin config.
+risk:
+  high:
+    - package.json
+    - package-lock.json
+  server:
+    - src/**
+  low: []
+  max_lines: 200
+  max_files: 15
+
+release:
+  version_file: package.json   # JSON with "version", or a plain text VERSION file
+  notes_file: RELEASE_NOTES.md # markdown for the GitHub release; /release rewrites it each time
+
+# Optional modules. Everything here is off until you turn it on.
+modules:
+  discord_preview: false   # ping a channel when a preview is ready (env DISCORD_PREVIEW_WEBHOOK_URL)
+  discord_release: false   # announce releases (env DISCORD_RELEASE_WEBHOOK_URL)
+  db_migrations: false     # expand-only migration rule; see AGENTS.md
