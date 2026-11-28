@@ -1,11 +1,11 @@
 # One config for the whole pipeline. Skills, workflows and risk-tier.cjs read it.
 # Keep to simple YAML: key: value, 2-space nested maps, "- item" or [a, b] lists.
-min_pipeline_version: 0.1.1
+min_pipeline_version: 0.1.2
 
 project: pipeline-kit-test
 default_branch: dev        # PRs target this integration branch (the GitHub default branch)
 release_branch: main       # "release" merges default_branch into this; leave empty for no release flow
-kill_switch_issue: 0       # number of the always-open issue init creates; label it autonomy-paused to pause
+kill_switch_issue: 2
 soak_hours: 48             # how long a green risk:low PR waits before /ship merges it
 
 # Commands every PR must pass. Leave one empty to skip it.
