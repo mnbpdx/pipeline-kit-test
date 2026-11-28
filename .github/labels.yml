@@ -1,0 +1,14 @@
+# Labels the pipeline uses. /init creates any that are missing (name | color | description).
+- planned | 0e8a16 | Ready to build: has a plan or a clear spec
+- in-progress | fbca04 | An agent claimed this issue
+- human | d93f0b | Waiting on a person: a manual step, an approval, or a question
+- blocked | b60205 | Can't start until the `Blocked by #N` issues close
+- epic | 5319e7 | Parent tracker; the work lives in child issues
+- icebox | cfd3d7 | Opted out indefinitely
+- risk:low | 0e8a16 | Merged by /ship after the soak
+- risk:high | b60205 | Needs a human to merge
+- mobile | 1d76db | Needs a real device to test; never auto-merged
+- review-before-merge | c5def5 | Held until a person has looked at the preview
+- autonomy-paused | 000000 | On any open issue or PR: pauses every autonomous action
+- bug | d73a4a | Something is broken
+- enhancement | a2eeef | New feature or request

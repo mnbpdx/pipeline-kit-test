@@ -1,0 +1,41 @@
+name: CI
+
+# Runs the pipeline's own tests, then the verify commands from .pipeline.yml, on every
+# PR into dev or main. Private repos on the free plan can't require checks, so
+# /ship, /test and /release refuse to merge unless these are green.
+on:
+  pull_request:
+    branches: [dev, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # --- Project setup: edit for your stack (Python, Go, Rust...). Default is Node. ---
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: |
+          if [ -f package-lock.json ]; then npm ci; elif [ -f package.json ]; then npm install; fi
+      # --- End project setup ---
+      - name: Pipeline tests
+        run: node --test .github/scripts/*.test.cjs
+      - name: Verify (lint, build, test from .pipeline.yml)
+        run: |
+          set -euo pipefail
+          for step in lint build test; do
+            cmd="$(node .github/scripts/pipeline-config.cjs "verify.$step")"
+            if [ -n "$cmd" ]; then
+              echo "::group::$step: $cmd"
+              bash -c "$cmd"
+              echo "::endgroup::"
+            fi
+          done
